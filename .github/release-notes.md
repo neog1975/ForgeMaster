@@ -1,5 +1,17 @@
 **Forge Master** – free, open-source one-click mastering plugin (VST3 / AU / Standalone).
 
+## What's new in v0.1.1
+
+Bug fixes:
+
+- **Auto master no longer gets stuck on "Listening".** If the DAW changed the buffer size or sample rate while Forge Master was listening, the analysis stopped and the button stayed on "Listening" until you cancelled it. It now starts listening again and finishes normally.
+- **Correct "mono bass on" note.** The mix summary could say "wide low end (mono bass on)" even when mono bass was not switched on. The summary now uses the same rule as the auto master, so it only says this when mono bass is actually applied.
+
+### Çka është e re në v0.1.1 (Shqip)
+
+- **Auto master nuk ngec më te "Listening".** Nëse DAW-i e ndryshonte buffer size ose sample rate gjatë analizës, butoni mbetej te "Listening". Tani analiza fillon nga e para dhe përfundon normalisht.
+- **Shënimi "mono bass on" është i saktë.** Përmbledhja e shfaq këtë vetëm kur mono bass është ndezur vërtet.
+
 ## Download
 
 Under **Assets** below:

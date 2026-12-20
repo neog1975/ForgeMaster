@@ -11,6 +11,9 @@ namespace
         {  0.0f,  0.0f,  0.0f,  0.0f },   // Flat
     };
 
+    // Side energy (relative to mid, below ~150 Hz) above which the auto master monos the sub.
+    constexpr float monoBassSideThresholdDb = -12.0f;
+
     constexpr float defaultAttack[4]  { 30.0f, 15.0f, 6.0f, 3.0f };
     constexpr float defaultRelease[4] { 250.0f, 160.0f, 100.0f, 70.0f };
 
@@ -166,6 +169,10 @@ void ForgeMasterProcessor::prepareToPlay (double sr, int samplesPerBlock)
 
     inMeter.prepare (sr);
     analyzer.prepare (sr);
+    // prepare() stops the analyzer; if the host re-prepares mid-listen (sample rate or
+    // buffer size change), start listening again instead of hanging in "listening".
+    if (autoState.load() == AutoState::listening)
+        analyzer.start();
     outMeter.prepare (sr);
     lastTicks = 0;
     autoWasOn = false;
@@ -582,7 +589,7 @@ void ForgeMasterProcessor::applyAutoMaster()
     setParam ("limRelease", veryDynamic ? 100.0f : 50.0f);
 
     // --- Stereo: mono the sub if it carries side energy, adjust width by correlation.
-    setParam ("monoBass", a.lowSideDb > -12.0f ? 60.0f : 0.0f);   // only for clearly wide sub
+    setParam ("monoBass", a.lowSideDb > monoBassSideThresholdDb ? 60.0f : 0.0f);   // only for clearly wide sub
     float width = a.correlation > 0.9f ? 110.0f : (a.correlation < 0.3f ? 95.0f : 100.0f);
     width += style == 2 ? 8.0f : (style == 1 ? -4.0f : 0.0f);
     setParam ("width", width);
@@ -617,7 +624,7 @@ juce::String ForgeMasterProcessor::getAutoSummary() const
     const auto& a = analysis;
     return "Mix: " + juce::String (a.integratedLufs, 1) + " LUFS, crest " + juce::String (a.crestDb, 1)
          + " dB, correlation " + juce::String (a.correlation, 2)
-         + (a.lowSideDb > -25.0f ? ", wide low end (mono bass on)" : "");
+         + (a.lowSideDb > monoBassSideThresholdDb ? ", wide low end (mono bass on)" : "");
 }
 
 void ForgeMasterProcessor::getStateInformation (juce::MemoryBlock& destData)
